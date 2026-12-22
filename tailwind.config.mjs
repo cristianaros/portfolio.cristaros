@@ -36,8 +36,8 @@ export default {
         },
       },
       fontFamily: {
-        mono: ['"JetBrains Mono"', 'monospace'],
-        sans: ['"JetBrains Mono"', 'monospace'],
+        mono: ['"JetBrains Mono Variable"', '"JetBrains Mono"', 'monospace'],
+        sans: ['"JetBrains Mono Variable"', '"JetBrains Mono"', 'monospace'],
       },
       fontSize: {
         'editor': '0.875rem',

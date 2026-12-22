@@ -1,0 +1,508 @@
+<!-- Gear Button (inside Activity Bar) -->
+<button
+  type="button"
+  id="settings-gear-btn"
+  class="w-10 h-10 flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vscode-accent text-vscode-textMuted hover:text-vscode-text hover:bg-vscode-surface0/30"
+  title="Configuración"
+  data-en-title="Settings"
+  aria-label="Configuración"
+  data-en-aria="Settings"
+  aria-expanded="false"
+  aria-controls="settings-panel-dialog">
+  <svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width="2"
+      d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+    ></path>
+    <path
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width="2"
+      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+    ></path>
+  </svg>
+</button>
+
+<!-- Overlay Panel (moved to document.body on load so ActivityBar's `hidden md:flex` never hides it on mobile) -->
+<div
+  id="settings-panel-overlay"
+  aria-hidden="true"
+  class="pointer-events-none fixed inset-x-0 bottom-0 top-[calc(2.5rem_+_env(safe-area-inset-top))] z-50 transition-opacity duration-200 ease-out md:top-9 opacity-0">
+  <button
+    type="button"
+    id="settings-panel-backdrop"
+    class="absolute inset-0 h-full cursor-default bg-black/20 transition-opacity duration-200 md:left-12 pointer-events-none opacity-0"
+    aria-label="Cerrar configuración"
+    data-en-aria="Close settings"></button>
+
+  <!-- Panel — fixed to the left, next to the activity bar -->
+  <div
+    id="settings-panel-dialog"
+    role="dialog"
+    aria-hidden="true"
+    inert
+    aria-labelledby="settings-panel-title"
+    class="absolute left-0 md:left-12 inset-y-0 w-80 max-w-full bg-vscode-sidebar border-r border-vscode-border shadow-2xl overflow-y-auto z-50 transition-transform duration-200 ease-out pointer-events-none -translate-x-full"
+    style="overscroll-behavior: contain;">
+    <!-- Header -->
+    <div class="flex items-center justify-between px-4 py-3 border-b border-vscode-border sticky top-0 z-10 bg-vscode-sidebar">
+      <span id="settings-panel-title" class="text-[13px] font-semibold text-vscode-text uppercase tracking-wider">
+        <span class="lang-es">Configuración</span><span class="lang-en">Settings</span>
+      </span>
+      <button
+        type="button"
+        id="settings-panel-close"
+        class="w-8 h-8 flex items-center justify-center rounded hover:bg-vscode-surface0/50 text-vscode-textMuted hover:text-vscode-text transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vscode-accent"
+        aria-label="Cerrar configuración"
+        data-en-aria="Close settings">
+        <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Content -->
+    <div class="px-4 py-3 space-y-1">
+      <!-- === Apariencia === -->
+      <div class="text-[11px] uppercase tracking-wider text-vscode-textMuted font-semibold pb-1 pt-1">
+        <span class="lang-es">Apariencia</span><span class="lang-en">Appearance</span>
+      </div>
+
+      <!-- Color Theme -->
+      <div class="py-2 px-1">
+        <div class="text-[13px] text-vscode-text mb-1">
+          <span class="lang-es">Tema de Color</span><span class="lang-en">Color theme</span>
+        </div>
+        <div class="text-[11px] text-vscode-textMuted mb-2">
+          <span class="lang-es">Cambia entre modo oscuro y claro</span><span class="lang-en">Switch between dark and light mode</span>
+        </div>
+        <div class="flex gap-1">
+          <button
+            type="button"
+            data-theme-option="dark"
+            aria-pressed="true"
+            class="px-3 py-1 text-[12px] rounded border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vscode-accent bg-vscode-accent/20 border-vscode-accent text-vscode-accent">
+            <span class="lang-es">🌙 Oscuro</span><span class="lang-en">🌙 Dark</span>
+          </button>
+          <button
+            type="button"
+            data-theme-option="light"
+            aria-pressed="false"
+            class="px-3 py-1 text-[12px] rounded border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vscode-accent bg-vscode-surface0/30 border-vscode-border text-vscode-textMuted hover:text-vscode-text hover:border-vscode-textSubtle">
+            <span class="lang-es">☀️ Claro</span><span class="lang-en">☀️ Light</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Font Size -->
+      <div class="py-2 px-1">
+        <div class="flex items-center justify-between text-[13px] text-vscode-text mb-1">
+          <label for="editor-font-size">
+            <span class="lang-es">Tamaño de Fuente</span><span class="lang-en">Font size</span>
+          </label>
+          <output id="editor-font-size-output" for="editor-font-size" class="text-vscode-accent tabular-nums">14px</output>
+        </div>
+        <div class="text-[11px] text-vscode-textMuted mb-2">
+          <span class="lang-es">Ajusta el tamaño del texto entre 10 y 24 px</span><span class="lang-en">Adjust text size between 10 and 24 px</span>
+        </div>
+        <input
+          id="editor-font-size"
+          type="range"
+          min="10"
+          max="24"
+          step="1"
+          value="14"
+          class="w-full h-2 accent-vscode-accent cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vscode-accent"
+          aria-label="Tamaño de fuente del editor"
+          data-en-aria="Editor font size"
+        />
+        <div class="flex justify-between text-[10px] text-vscode-textMuted tabular-nums" aria-hidden="true">
+          <span>10px</span>
+          <span>24px</span>
+        </div>
+      </div>
+
+      <div class="border-t border-vscode-border/50 my-2"></div>
+
+      <!-- === Editor === -->
+      <div class="text-[11px] uppercase tracking-wider text-vscode-textMuted font-semibold pb-1 pt-1">
+        Editor
+      </div>
+
+      <!-- Line Numbers -->
+      <div class="flex items-center justify-between py-2 px-1 group">
+        <div>
+          <div class="text-[13px] text-vscode-text">
+            <span class="lang-es">Números de Línea</span><span class="lang-en">Line numbers</span>
+          </div>
+          <div class="text-[11px] text-vscode-textMuted">
+            <span class="lang-es">Mostrar u ocultar los números de línea</span><span class="lang-en">Show or hide line numbers</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          id="toggle-line-numbers"
+          class="relative w-9 h-5 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vscode-accent bg-vscode-accent"
+          role="switch"
+          aria-checked="true"
+          aria-label="Números de Línea"
+          data-en-aria="Line numbers">
+          <span class="settings-switch-knob absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform translate-x-4"></span>
+        </button>
+      </div>
+
+      <!-- Terminal Visible (desktop only) -->
+      <div class="hidden md:block">
+        <div class="flex items-center justify-between py-2 px-1 group">
+          <div>
+            <div class="text-[13px] text-vscode-text">
+              <span class="lang-es">Terminal Visible</span><span class="lang-en">Terminal visible</span>
+            </div>
+            <div class="text-[11px] text-vscode-textMuted">
+              <span class="lang-es">Muestra u oculta el panel de terminal</span><span class="lang-en">Show or hide the terminal panel</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            id="toggle-terminal-visible"
+            class="relative w-9 h-5 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vscode-accent bg-vscode-accent"
+            role="switch"
+            aria-checked="true"
+            aria-label="Terminal Visible"
+            data-en-aria="Terminal visible">
+            <span class="settings-switch-knob absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform translate-x-4"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="border-t border-vscode-border/50 my-2"></div>
+
+      <!-- === Acerca de === -->
+      <div class="text-[11px] uppercase tracking-wider text-vscode-textMuted font-semibold pb-1 pt-1">
+        <span class="lang-es">Acerca de</span><span class="lang-en">About</span>
+      </div>
+      <div class="bg-vscode-surface0/20 rounded-lg p-3 text-[12px] space-y-1.5">
+        <div class="text-vscode-accent font-semibold">Portfolio V1.1</div>
+        <div class="text-vscode-textMuted">
+          <span class="lang-es">Construido por</span><span class="lang-en">Built by</span>{" "}
+          <span class="text-vscode-accent">Cristian Aros</span>
+        </div>
+        <ul class="text-vscode-textMuted space-y-1 pt-1">
+          <li>
+            <span class="text-vscode-textSubtle">Astro 5</span>{" "}
+            <span class="lang-es">genera páginas estáticas.</span><span class="lang-en">generates static pages.</span>
+          </li>
+          <li>
+            <span class="text-vscode-textSubtle">TypeScript</span>{" "}
+            <span class="lang-es">y</span><span class="lang-en">and</span>{" "}
+            <span class="text-vscode-textSubtle">Tailwind CSS</span>{" "}
+            <span class="lang-es">dan tipos y estilos.</span><span class="lang-en">provide types and styles.</span>
+          </li>
+          <li>
+            <span class="lang-es">Publicado en</span><span class="lang-en">Hosted on</span>{" "}
+            <span class="text-vscode-textSubtle">Vercel</span>.
+          </li>
+        </ul>
+      </div>
+
+      <div class="border-t border-vscode-border/50 my-2"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  interface PortfolioSettings {
+    theme: "dark" | "light";
+    fontSize: number;
+    showLineNumbers: boolean;
+    terminalVisible: boolean;
+  }
+
+  let settingsController: AbortController | undefined;
+
+  function fallbackReadSettings(): PortfolioSettings {
+    const defaults: PortfolioSettings = {
+      theme: "dark",
+      fontSize: 14,
+      showLineNumbers: true,
+      terminalVisible: true,
+    };
+    try {
+      const stored = localStorage.getItem("portfolio-settings");
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        const rawSize = Number(parsed.fontSize);
+        return {
+          theme: parsed.theme === "light" ? "light" : "dark",
+          fontSize: Number.isFinite(rawSize)
+            ? Math.min(24, Math.max(10, Math.round(rawSize)))
+            : defaults.fontSize,
+          showLineNumbers: parsed.showLineNumbers !== false,
+          terminalVisible: parsed.terminalVisible !== false,
+        };
+      }
+      const legacyTheme = localStorage.getItem("portfolio-theme");
+      if (legacyTheme === "light" || legacyTheme === "dark") {
+        return { ...defaults, theme: legacyTheme };
+      }
+    } catch {}
+    return defaults;
+  }
+
+  function readSettings(): PortfolioSettings {
+    const win = window as unknown as {
+      __readPortfolioSettings?: () => PortfolioSettings;
+    };
+    return win.__readPortfolioSettings ? win.__readPortfolioSettings() : fallbackReadSettings();
+  }
+
+  function saveAndApplySettings(patch: Partial<PortfolioSettings>): PortfolioSettings {
+    const win = window as unknown as {
+      __saveAndApplyPortfolioSettings?: (p: Partial<PortfolioSettings>) => PortfolioSettings;
+    };
+    if (win.__saveAndApplyPortfolioSettings) {
+      return win.__saveAndApplyPortfolioSettings(patch);
+    }
+    const next: PortfolioSettings = { ...readSettings(), ...patch };
+    try {
+      localStorage.setItem("portfolio-settings", JSON.stringify(next));
+      localStorage.setItem("portfolio-theme", next.theme);
+    } catch {}
+    const docEl = document.documentElement;
+    docEl.setAttribute("data-theme", next.theme);
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", next.theme === "light" ? "#fafafa" : "#1e1e2e");
+    docEl.style.setProperty("--editor-font-size", `${next.fontSize}px`);
+    docEl.setAttribute("data-line-numbers", String(next.showLineNumbers));
+    docEl.setAttribute("data-terminal-visible", String(next.terminalVisible));
+    window.dispatchEvent(new CustomEvent("portfolio-settings", { detail: next }));
+    return next;
+  }
+
+  function initSettingsPanel() {
+    settingsController?.abort();
+    settingsController = new AbortController();
+    const { signal } = settingsController;
+
+    const gearBtn = document.getElementById("settings-gear-btn") as HTMLButtonElement | null;
+    const overlay = document.getElementById("settings-panel-overlay") as HTMLDivElement | null;
+    const backdrop = document.getElementById("settings-panel-backdrop") as HTMLButtonElement | null;
+    const dialog = document.getElementById("settings-panel-dialog") as HTMLDivElement | null;
+    const closeBtn = document.getElementById("settings-panel-close") as HTMLButtonElement | null;
+    if (!overlay || !dialog) return;
+
+    // Portal overlay to document.body so ActivityBar's `hidden md:flex` does not hide it on mobile
+    if (overlay.parentElement !== document.body) {
+      document.body.appendChild(overlay);
+    }
+
+    const themeBtns = Array.from(
+      dialog.querySelectorAll<HTMLButtonElement>("[data-theme-option]"),
+    );
+    const fontInput = dialog.querySelector<HTMLInputElement>("#editor-font-size");
+    const fontOutput = dialog.querySelector<HTMLOutputElement>("#editor-font-size-output");
+    const lineNumbersSwitch = dialog.querySelector<HTMLButtonElement>("#toggle-line-numbers");
+    const terminalSwitch = dialog.querySelector<HTMLButtonElement>("#toggle-terminal-visible");
+
+    let isOpen = false;
+    let openerEl: HTMLElement | null = null;
+
+    const syncSwitchUI = (btn: HTMLButtonElement | null, checked: boolean) => {
+      if (!btn) return;
+      btn.setAttribute("aria-checked", String(checked));
+      btn.classList.toggle("bg-vscode-accent", checked);
+      btn.classList.toggle("bg-vscode-surface1", !checked);
+      const knob = btn.querySelector(".settings-switch-knob");
+      knob?.classList.toggle("translate-x-4", checked);
+    };
+
+    const syncControlsUI = (settings: PortfolioSettings) => {
+      themeBtns.forEach((btn) => {
+        const active = btn.dataset.themeOption === settings.theme;
+        btn.setAttribute("aria-pressed", String(active));
+        btn.classList.toggle("bg-vscode-accent/20", active);
+        btn.classList.toggle("border-vscode-accent", active);
+        btn.classList.toggle("text-vscode-accent", active);
+        btn.classList.toggle("bg-vscode-surface0/30", !active);
+        btn.classList.toggle("border-vscode-border", !active);
+        btn.classList.toggle("text-vscode-textMuted", !active);
+        btn.classList.toggle("hover:text-vscode-text", !active);
+        btn.classList.toggle("hover:border-vscode-textSubtle", !active);
+      });
+
+      if (fontInput) fontInput.value = String(settings.fontSize);
+      if (fontOutput) fontOutput.textContent = `${settings.fontSize}px`;
+
+      syncSwitchUI(lineNumbersSwitch, settings.showLineNumbers);
+      syncSwitchUI(terminalSwitch, settings.terminalVisible);
+    };
+
+    const setOpenState = (nextOpen: boolean) => {
+      isOpen = nextOpen;
+      if (gearBtn) {
+        gearBtn.setAttribute("aria-expanded", String(isOpen));
+        gearBtn.classList.toggle("text-vscode-text", isOpen);
+        gearBtn.classList.toggle("bg-vscode-surface0/30", isOpen);
+        gearBtn.classList.toggle("text-vscode-textMuted", !isOpen);
+        gearBtn.classList.toggle("hover:text-vscode-text", !isOpen);
+        gearBtn.classList.toggle("hover:bg-vscode-surface0/30", !isOpen);
+      }
+
+      overlay.setAttribute("aria-hidden", String(!isOpen));
+      overlay.classList.toggle("opacity-100", isOpen);
+      overlay.classList.toggle("opacity-0", !isOpen);
+
+      if (backdrop) {
+        backdrop.classList.toggle("pointer-events-auto", isOpen);
+        backdrop.classList.toggle("opacity-100", isOpen);
+        backdrop.classList.toggle("pointer-events-none", !isOpen);
+        backdrop.classList.toggle("opacity-0", !isOpen);
+      }
+
+      dialog.setAttribute("aria-hidden", String(!isOpen));
+      if (isOpen) {
+        dialog.setAttribute("aria-modal", "true");
+        dialog.removeAttribute("inert");
+        dialog.inert = false;
+      } else {
+        dialog.removeAttribute("aria-modal");
+        dialog.setAttribute("inert", "");
+        dialog.inert = true;
+      }
+      dialog.classList.toggle("pointer-events-auto", isOpen);
+      dialog.classList.toggle("translate-x-0", isOpen);
+      dialog.classList.toggle("pointer-events-none", !isOpen);
+      dialog.classList.toggle("-translate-x-full", !isOpen);
+
+      if (isOpen) {
+        syncControlsUI(readSettings());
+        closeBtn?.focus();
+      } else {
+        const target = openerEl;
+        requestAnimationFrame(() => target?.focus());
+      }
+    };
+
+    const toggleOpen = (trigger?: HTMLElement | null) => {
+      if (isOpen) {
+        setOpenState(false);
+      } else {
+        openerEl = trigger ?? (document.activeElement as HTMLElement | null);
+        setOpenState(true);
+      }
+    };
+
+    syncControlsUI(readSettings());
+
+    gearBtn?.addEventListener(
+      "click",
+      () => {
+        toggleOpen(gearBtn);
+      },
+      { signal },
+    );
+
+    closeBtn?.addEventListener("click", () => setOpenState(false), { signal });
+    backdrop?.addEventListener("click", () => setOpenState(false), { signal });
+
+    window.addEventListener(
+      "toggle-settings",
+      () => {
+        toggleOpen(document.activeElement as HTMLElement | null);
+      },
+      { signal },
+    );
+
+    window.addEventListener(
+      "portfolio-settings",
+      (event) => {
+        const detail = (event as CustomEvent<PortfolioSettings>).detail;
+        syncControlsUI(detail || readSettings());
+      },
+      { signal },
+    );
+
+    themeBtns.forEach((btn) => {
+      btn.addEventListener(
+        "click",
+        () => {
+          const theme = btn.dataset.themeOption;
+          if (theme === "dark" || theme === "light") {
+            const next = saveAndApplySettings({ theme });
+            syncControlsUI(next);
+          }
+        },
+        { signal },
+      );
+    });
+
+    fontInput?.addEventListener(
+      "input",
+      () => {
+        const next = saveAndApplySettings({ fontSize: Number(fontInput.value) });
+        syncControlsUI(next);
+      },
+      { signal },
+    );
+
+    lineNumbersSwitch?.addEventListener(
+      "click",
+      () => {
+        const current = readSettings();
+        const next = saveAndApplySettings({ showLineNumbers: !current.showLineNumbers });
+        syncControlsUI(next);
+      },
+      { signal },
+    );
+
+    terminalSwitch?.addEventListener(
+      "click",
+      () => {
+        const current = readSettings();
+        const next = saveAndApplySettings({ terminalVisible: !current.terminalVisible });
+        syncControlsUI(next);
+      },
+      { signal },
+    );
+
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (!isOpen) return;
+        if (event.key === "Escape") {
+          event.preventDefault();
+          setOpenState(false);
+          return;
+        }
+        if (event.key !== "Tab") return;
+
+        const focusable = Array.from(
+          dialog.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        ).filter((el) => el.offsetParent !== null || el.getClientRects().length > 0);
+
+        if (focusable.length === 0) {
+          event.preventDefault();
+          return;
+        }
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      },
+      { signal },
+    );
+  }
+
+  document.addEventListener("astro:page-load", initSettingsPanel);
+</script>

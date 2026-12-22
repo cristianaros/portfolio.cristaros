@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap");
+@import "@fontsource-variable/jetbrains-mono";
 
 @tailwind base;
 @tailwind components;
@@ -79,14 +79,11 @@
   }
 
   html {
-    font-family: "JetBrains Mono", monospace;
+    font-family: "JetBrains Mono Variable", "JetBrains Mono", monospace;
     background-color: rgb(var(--vscode-bg));
     color: rgb(var(--vscode-text));
     overflow: hidden;
     height: 100%;
-    transition:
-      background-color 0.3s ease,
-      color 0.3s ease;
   }
 
   body {
@@ -95,7 +92,8 @@
   }
 
   #editor-content {
-    font-family: "JetBrains Mono", monospace;
+    font-family: "JetBrains Mono Variable", "JetBrains Mono", monospace;
+    font-size: var(--editor-font-size, 14px);
   }
 
   ::-webkit-scrollbar {
@@ -199,6 +197,43 @@
   .scrollbar-none::-webkit-scrollbar {
     display: none;
   }
+
+  .shiny-name {
+    background-image: linear-gradient(
+      90deg,
+      rgb(var(--vscode-text)) 0%,
+      rgb(var(--vscode-accent)) 50%,
+      rgb(var(--vscode-text)) 100%
+    );
+    background-size: 200% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: shimmer 4s ease-in-out infinite;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+html[data-locale="en"] .lang-es {
+  display: none !important;
+}
+html:not([data-locale="en"]) .lang-en {
+  display: none !important;
+}
+
+html[data-line-numbers="false"] .line-number {
+  display: none !important;
+}
+html[data-terminal-visible="false"] #ide-terminal {
+  display: none !important;
 }
 
 @media (max-width: 767px) {

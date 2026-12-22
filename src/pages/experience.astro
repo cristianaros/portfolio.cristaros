@@ -1,7 +1,7 @@
 ---
 import IDELayout from "../layouts/IDELayout.astro";
-import Experience from "../components/Experience";
-import Terminal from "../components/Terminal";
+import Experience from "../components/Experience.astro";
+import Terminal from "../components/Terminal.astro";
 import "../styles/global.css";
 ---
 
@@ -11,6 +11,6 @@ import "../styles/global.css";
       <Experience locale="en" />
       <div class="py-8"></div>
     </div>
-    <Terminal client:visible transition:persist="terminal" />
+    <Terminal />
   </div>
 </IDELayout>

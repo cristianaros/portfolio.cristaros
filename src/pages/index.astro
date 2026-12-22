@@ -1,8 +1,8 @@
 ---
 import IDELayout from "../layouts/IDELayout.astro";
-import Hero from "../components/Hero";
-import CodeBlock from "../components/CodeBlock";
-import Terminal from "../components/Terminal";
+import Hero from "../components/Hero.astro";
+import CodeBlock from "../components/CodeBlock.astro";
+import Terminal from "../components/Terminal.astro";
 import "../styles/global.css";
 ---
 
@@ -11,13 +11,13 @@ import "../styles/global.css";
     <div class="flex-1 overflow-y-auto" id="editor-content">
       <!-- README.md  -->
       <section id="hero-section" class="font-mono">
-        <Hero client:load />
+        <Hero />
       </section>
       <section id="code-section" class="font-mono">
-        <CodeBlock client:visible />
+        <CodeBlock />
       </section>
       <div class="py-8"></div>
     </div>
-    <Terminal client:visible transition:persist="terminal" />
+    <Terminal />
   </div>
 </IDELayout>

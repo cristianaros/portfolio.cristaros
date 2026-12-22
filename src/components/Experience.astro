@@ -1,91 +1,9 @@
 ---
+import { experience } from '../data/experience';
+
 interface Props {
   locale: 'es' | 'en';
 }
-
-interface ExperienceEntry {
-  period: { es: string; en: string };
-  organization: string;
-  organizationUrl?: string;
-  organizationLinkLabel?: { es: string; en: string };
-  role: { es: string; en: string };
-  description: { es: string; en: string };
-  areas?: { es: string[]; en: string[] };
-  featuredProject?: {
-    title: string;
-    category: string;
-    description: { es: string; en: string };
-    areas: { es: string[]; en: string[] };
-    url: string;
-  };
-}
-
-const entries: ExperienceEntry[] = [
-  {
-    period: { es: 'Julio 2026 – Vigente', en: 'July 2026 – Present' },
-    organization: 'QuantSoft (QUANTUM SOFTWARE SYSTEMS SPA)',
-    role: { es: 'Desarrollo de software', en: 'Software development' },
-    description: {
-      es: 'Trabajo en el diseño y desarrollo de soluciones de software en estas áreas:',
-      en: 'I work on the design and development of software solutions in these areas:',
-    },
-    areas: {
-      es: [
-        'Protocolo de contexto modelo (MCP)',
-        'Diseño de software',
-        'Infraestructura de software',
-        'Ingeniería web',
-        'Desarrollo de API',
-        'Redes neuronales',
-        'Amazon Web Services (AWS)',
-      ],
-      en: [
-        'Model Context Protocol (MCP)',
-        'Software design',
-        'Software infrastructure',
-        'Web engineering',
-        'API development',
-        'Neural networks',
-        'Amazon Web Services (AWS)',
-      ],
-    },
-    featuredProject: {
-      title: 'EyeQuant AI',
-      category: 'SaaS',
-      description: {
-        es: 'Plataforma de análisis cuantitativo impulsada por IA que identifica señales de mercado en acciones, ETFs y criptomonedas mediante modelos evaluados fuera de muestra, para complementar el análisis de inversionistas y traders.',
-        en: 'AI-powered quantitative analysis platform that identifies market signals in stocks, ETFs, and cryptocurrencies using out-of-sample evaluated models to support investors and traders.',
-      },
-      areas: {
-        es: ['IA', 'Modelos cuantitativos', 'Acciones', 'ETFs', 'Criptomonedas'],
-        en: ['AI', 'Quantitative models', 'Stocks', 'ETFs', 'Cryptocurrencies'],
-      },
-      url: 'https://www.eyequant.ai/',
-    },
-  },
-  {
-    period: { es: '2025 Diciembre - 2026 Febrero', en: 'December 2025 - February 2026' },
-    organization: 'Electric Automatic Chile',
-    organizationUrl: 'https://github.com/electricautomaticchile',
-    organizationLinkLabel: { es: 'GitHub de la empresa', en: 'Company GitHub' },
-    role: { es: 'Práctica profesional', en: 'Professional internship' },
-    description: {
-      es: 'Desarrollé una aplicación móvil multiplataforma con Flutter y Dart para visualizar consumo energético, gestionar facturas digitales y recibir notificaciones. Integré un backend con MongoDB.',
-      en: 'Built a cross-platform Flutter and Dart app for energy usage, digital invoices, and notifications, connected to a MongoDB backend.',
-    },
-  },
-  {
-    period: { es: '2025', en: '2025' },
-    organization: 'AgrH2infO',
-    organizationUrl: 'https://upla.cl',
-    organizationLinkLabel: { es: 'upla.cl', en: 'upla.cl' },
-    role: { es: 'Práctica inicial universitaria', en: 'University internship' },
-    description: {
-      es: 'Desarrollé una plataforma web con Bootstrap 5 y JavaScript que integra Open-Meteo para mostrar datos meteorológicos en tiempo real.',
-      en: 'Built a Bootstrap 5 and JavaScript web platform using Open-Meteo to display real-time weather data.',
-    },
-  },
-];
 
 const { locale } = Astro.props;
 ---
@@ -96,7 +14,7 @@ const { locale } = Astro.props;
     {locale === 'en' ? 'Experience' : 'Experiencia'}
   </h1>
   <div class="border-l border-vscode-border space-y-7">
-    {entries.map((entry) => (
+    {experience.map((entry) => (
       <article class="relative pl-5 sm:pl-7">
         <span aria-hidden="true" class="absolute -left-1 top-2 h-2 w-2 rounded-full bg-vscode-accent"></span>
         <p class="font-mono text-xs text-vscode-accent mb-1">{entry.period[locale]}</p>

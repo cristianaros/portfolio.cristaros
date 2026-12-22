@@ -1,126 +1,137 @@
 <div align="center">
 
-# 💻 Portfolio — Cristian Aros
+# Portfolio — Cristian Aros
 
 ### Ingeniero Civil Informático & Desarrollador Full Stack
 
-Un portfolio interactivo diseñado como un **IDE (Visual Studio Code)**, construido con Astro, React y TailwindCSS.
+Un portfolio interactivo diseñado como un **IDE (Visual Studio Code)**, construido con **Astro 5**, **TypeScript** y **TailwindCSS** (0 KB de React en el navegador).
 
-[![Astro](https://img.shields.io/badge/Astro-5.5-BC52EE?style=for-the-badge&logo=astro&logoColor=white)](https://astro.build/)
-[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![Astro](https://img.shields.io/badge/Astro-5-BC52EE?style=for-the-badge&logo=astro&logoColor=white)](https://astro.build/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Vercel](https://img.shields.io/badge/Deploy-Vercel-000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+
+**Producción:** https://www.cristianaros.dev/
 
 </div>
 
 ---
 
-## 📋 Descripción
+## Cómo editar tu portfolio (sin tocar la interfaz)
 
-Este portfolio simula la interfaz de **Visual Studio Code**, ofreciendo una experiencia inmersiva donde cada sección del portfolio es un "archivo" dentro del editor. Incluye explorador de archivos, pestañas, terminal decorativa y panel de configuración funcional.
+Todo el contenido editable está concentrado en la carpeta **`src/data/`**. Cada archivo tiene comentarios en español y una plantilla lista para copiar y pegar.
 
-## ✨ Características
+| Qué quieres cambiar | Archivo a editar |
+| :--- | :--- |
+| Nombre, bio, saludo, correo, redes, botones, terminal, barra de estado o SEO | [`src/data/profile.ts`](src/data/profile.ts) |
+| Tecnologías y grupos del bloque `stackTecnologico` | [`src/data/stack.ts`](src/data/stack.ts) |
+| Proyectos, descripciones, links y categorías (los filtros se generan solos) | [`src/data/projects.ts`](src/data/projects.ts) |
+| Trabajos, prácticas y proyectos destacados | [`src/data/experience.ts`](src/data/experience.ts) |
+| Tu currículum descargable | Reemplaza `public/cv.pdf` |
 
-| Característica        | Descripción                                                                                        |
-| --------------------- | -------------------------------------------------------------------------------------------------- |
-| 🗂️ **Layout IDE**     | Interfaz completa de VS Code con activity bar, explorador, pestañas y barra de estado              |
-| 📄 **README.md**      | Página principal con presentación, stack tecnológico y botones de contacto                         |
-| 📦 **proyectos.json** | Galería de proyectos renderizada como JSON                                                         |
-| 📊 **Experiencia**    | Páginas `/experiencia` (español) y `/experience` (inglés), accesibles desde las pestañas y el explorador |
-| ⚙️ **Configuración**  | Panel funcional: tema oscuro/claro, tamaño de fuente, familia tipográfica, visibilidad de terminal |
-| 🎨 **Temas**          | Modo oscuro (Catppuccin Mocha) y modo claro con persistencia en localStorage                       |
-| 💻 **Terminal**       | Terminal decorativa con animación de comandos git y npm                                            |
-| 🌐 **Idiomas**        | Selector ES/EN en el explorador con preferencia guardada; las rutas de experiencia fijan su idioma |
+### Agregar un proyecto
+1. Abre `src/data/projects.ts`.
+2. Descomenta o copia la plantilla al final de `projects` y llena tus datos.
+3. Si usas una categoría nueva (por ejemplo `'AI'`), el filtro aparece automáticamente.
 
-## 🏗️ Estructura del Proyecto
+### Agregar una tecnología o grupo
+1. Abre `src/data/stack.ts`.
+2. Agrega un objeto `{ name: 'Python', icon: 'siPython', color: 'yellow' }` en el grupo que quieras (o agrega un grupo nuevo).
+3. Busca nombres de iconos en https://simpleicons.org (formato `si` + nombre en PascalCase). Los números de línea del editor se actualizan solos.
 
+### Agregar una experiencia
+1. Abre `src/data/experience.ts`.
+2. Copia la plantilla al principio de `experience` para que aparezca primero en la línea de tiempo.
+
+### Publicar cambios
+```bash
+git add .
+git commit -m "chore: actualizar contenido del portfolio"
+git push origin portfolio-2026
 ```
+Vercel recompila y publica automáticamente en https://www.cristianaros.dev/.
+
+---
+
+## Estructura del Proyecto
+
+```text
+public/
+├── cv.pdf                       # Currículum descargable
+└── favicon.svg
 src/
+├── data/                        # <-- TODO TU CONTENIDO EDITABLE
+│   ├── profile.ts               # Perfil, bio, enlaces, SEO, terminal, barra de estado
+│   ├── stack.ts                 # Stack tecnológico (iconos resueltos al compilar)
+│   ├── projects.ts              # Galería de proyectos y categorías
+│   └── experience.ts            # Experiencia laboral y prácticas
 ├── components/
-│   ├── Hero.tsx                 # Sección principal con saludo y CTA
-│   ├── ProjectGallery.tsx       # Galería de proyectos
-│   ├── Experience.tsx           # Experiencia profesional
-│   ├── SettingsPanel.tsx        # Panel de configuración funcional
-│   ├── Terminal.tsx             # Terminal decorativa
-│   ├── ActivityBarWidgets.tsx   # Widgets de la barra lateral
-│   ├── ThemeToggle.tsx          # Toggle de tema
-│   └── CodeBlock.tsx            # Bloques de código con sintaxis
-├── i18n.ts                      # Detección del idioma del navegador
+│   ├── Hero.astro               # Portada (LCP inmediato)
+│   ├── CodeBlock.astro          # Bloque stackTecnologico con SVGs estáticos
+│   ├── ProjectGallery.astro     # Galería y filtros ligeros en TS
+│   ├── Experience.astro         # Línea de tiempo de experiencia
+│   ├── SettingsPanel.astro      # Panel de configuración (tema, fuente, terminal)
+│   └── Terminal.astro           # Terminal decorativa persistente
 ├── layouts/
-│   └── IDELayout.astro          # Layout principal tipo IDE
+│   └── IDELayout.astro          # Layout IDE, tema/idioma sin FOUC y navegación
 ├── pages/
-│   ├── index.astro              # README.md — Página principal
-│   ├── proyectos.astro          # proyectos.json — Proyectos
-│   ├── experiencia.astro        # Experiencia en español
-│   └── experience.astro         # Experiencia en inglés
+│   ├── index.astro              # README.md
+│   ├── proyectos.astro          # proyectos.json
+│   ├── experiencia.astro        # experiencia.md (ES)
+│   └── experience.astro         # experience.md (EN)
 └── styles/
-    └── global.css               # Variables CSS y temas
+    └── global.css               # Temas, fuentes autoalojadas y utilidades
 ```
 
-## 🚀 Instalación
+---
+
+## Desarrollo local
 
 ```bash
-# Clonar el repositorio
-git clone https://github.com/cristianaros/portfolio.cristaros.git
-
-# Entrar al directorio
-cd portfolio.cristaros
-
 # Instalar dependencias
-npm install
+pnpm install
 
-# Iniciar servidor de desarrollo
-npm run dev
+# Servidor de desarrollo
+pnpm run dev
+
+# Build de producción
+pnpm run build
+
+# Previsualizar la build de producción
+pnpm run preview
 ```
-
-El servidor estará disponible en `http://localhost:4321/`
-
-## 📦 Scripts Disponibles
-
-| Comando           | Descripción                         |
-| ----------------- | ----------------------------------- |
-| `npm run dev`     | Inicia el servidor de desarrollo    |
-| `npm run build`   | Genera la build de producción       |
-| `npm run preview` | Previsualiza la build de producción |
-
-## 🛠️ Stack Tecnológico
-
-- **Framework:** [Astro 5.5](https://astro.build/) — Renderizado estático con islas de React
-- **UI Library:** [React 19](https://react.dev/) — Componentes interactivos (client:load)
-- **Estilos:** [TailwindCSS 3.4](https://tailwindcss.com/) — Utility-first CSS
-- **Lenguaje:** [TypeScript 5.7](https://www.typescriptlang.org/) — Tipado estático
-- **Deploy:** [Vercel](https://vercel.com/) — Despliegue automático
-- **Tema:** Catppuccin Mocha (oscuro) / Custom Quartz (claro)
-
-## 🗺️ Roadmap
-
-### En progreso
-
-- [ ] 🔧 Arreglar la configuración general — Algunas opciones necesitan pulirse para funcionar de forma consistente en todas las páginas
-- [ ] 📄 Dar utilidad a `config.json` — Actualmente es un archivo decorativo en el explorador; debe ser funcional
-- [ ] 🔄 Evitar re-animaciones al navegar — Las secciones del explorador (README.md, proyectos.json) no deberían repetir la animación de carga al volver a ellas
-- [ ] 🖥️ Corregir la animación de la terminal — La terminal no debería volver a ejecutar su animación de comandos al cambiar de pestaña
-- [ ] 📱 Mejorar vista mobile — Adaptar el layout IDE para pantallas pequeñas con una experiencia optimizada
-
-### Futuras mejoras
-
-- [x] 🌐 Internacionalización (ES/EN) automática según el navegador
-- [x] 📊 Sección de experiencia laboral
-- [ ] 🎯 Integración con API de GitHub para mostrar repos en tiempo real
-- [ ] 🔔 Notificaciones simuladas estilo VS Code
-- [ ] 📝 Blog integrado como archivos `.md`
-
-## 📄 Licencia
-
-Este proyecto es de uso personal. Todos los derechos reservados © 2026 Cristian Aros.
 
 ---
 
-<div align="center">
+## Características
 
-**Construido  por Cristian Aros**
+- **Velocidad instantánea:** Astro 5 estático con **0 KB de React**, CSS inline, fuentes `JetBrains Mono Variable` autoalojadas con `preload` y prefetch inmediato de pestañas.
+- **Idiomas ES / EN sin recarga:** Cambio instantáneo en portada y proyectos, y rutas dedicadas `/experiencia` y `/experience`.
+- **Panel de configuración persistente:** Tema oscuro (Catppuccin Mocha) / claro (Cuarzo), tamaño de fuente (`10–24px`), números de línea y visibilidad de la terminal.
+- **Responsive y accesible:** Cajón móvil, trampa de foco con teclado, etiquetas ARIA bilingües y respeto por `prefers-reduced-motion`.
 
-Astro + React + TailwindCSS
+---
 
-</div>
+## English Guide — How to Edit Your Portfolio
+
+All editable content lives in **`src/data/`**. Every file includes inline comments and a ready-to-copy template, and all changes support both **Spanish (`es`)** and **English (`en`)** with zero extra client JS.
+
+| What to update | File |
+| :--- | :--- |
+| Name, bio (with highlighted keywords), greeting, CV, email, social links, SEO, terminal, and status bar | [`src/data/profile.ts`](src/data/profile.ts) |
+| Tech stack groups and badges (`simple-icons` key such as `'siPython'`; line numbers update automatically) | [`src/data/stack.ts`](src/data/stack.ts) |
+| Projects, ES/EN descriptions, links, and categories (filters are generated automatically) | [`src/data/projects.ts`](src/data/projects.ts) |
+| Jobs, internships, and featured projects | [`src/data/experience.ts`](src/data/experience.ts) |
+| Downloadable résumé / CV | Replace `public/cv.pdf` |
+
+### Publish changes to production
+```bash
+git add .
+git commit -m "chore: update portfolio content"
+git push origin portfolio-2026
+```
+Vercel automatically rebuilds and deploys to https://www.cristianaros.dev/.
+
+## Licencia / License
+
+Uso personal / Personal use © 2026 Cristian Aros.

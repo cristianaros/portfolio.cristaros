@@ -1,16 +1,46 @@
-export type ProjectCategory = 'Web' | 'Mobile' | 'SaaS';
+/**
+ * ============================================================================
+ *  GALERÍA DE PROYECTOS (proyectos.json)
+ * ============================================================================
+ *  Para agregar un proyecto nuevo:
+ *  Copia y pega un bloque dentro de `projects` (o usa la plantilla del final).
+ *  Los filtros de categoría se generan automáticamente a partir de tus proyectos.
+ */
+
+export type ProjectCategory = 'Web' | 'Mobile' | 'SaaS' | (string & {});
+
+/** Colores y traducciones opcionales para cada categoría. */
+export const categoryConfig: Record<
+  string,
+  { color: string; label?: { es: string; en: string } }
+> = {
+  Web: { color: 'badge-blue' },
+  Mobile: { color: 'badge-green', label: { es: 'Móvil', en: 'Mobile' } },
+  SaaS: { color: 'badge-mauve' },
+  // Si agregas una categoría nueva (ej. 'AI' o 'CLI'), funcionará igual
+  // usando color 'badge-blue' por defecto, o puedes definirla aquí:
+  // AI: { color: 'badge-teal', label: { es: 'IA', en: 'AI' } },
+};
 
 export interface Project {
+  /** Identificador único sin espacios (ej. 'mi-nuevo-proyecto'). */
   id: string;
+  /** Título de la tarjeta. */
   title: string;
+  /** Descripción en español. */
   description: string;
+  /** Descripción en inglés. */
   descriptionEn: string;
+  /** Tecnologías mostradas como etiquetas. */
   stack: string[];
+  /** Solo si las etiquetas cambian en inglés (opcional). */
   stackEn?: string[];
+  /** Una categoría o varias (ej. 'Web' o ['Web', 'Mobile']). */
   category: ProjectCategory | ProjectCategory[];
+  /** Enlace al sitio desplegado (opcional). */
   demoUrl?: string;
+  /** Enlace al repositorio en GitHub (opcional). */
   repoUrl?: string;
-  image?: string;
 }
 
 export const projects: Project[] = [
@@ -71,4 +101,18 @@ export const projects: Project[] = [
     category: 'Web',
     repoUrl: 'https://github.com/cristianaros/mysql-jsp-singleton-proyecto2024',
   },
+
+  /*
+   * Plantilla para agregar un nuevo proyecto (descomenta y edita):
+   * {
+   *   id: 'mi-nuevo-proyecto',
+   *   title: 'Nombre del Proyecto',
+   *   description: 'Breve descripción en español.',
+   *   descriptionEn: 'Short description in English.',
+   *   stack: ['Astro', 'TypeScript', 'PostgreSQL'],
+   *   category: 'Web', // o ['Web', 'SaaS']
+   *   demoUrl: 'https://mi-demo.vercel.app/',
+   *   repoUrl: 'https://github.com/cristianaros/mi-nuevo-proyecto',
+   * },
+   */
 ];

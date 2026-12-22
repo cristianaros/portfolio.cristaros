@@ -1,31 +1,9 @@
 ---
-import {
-  siAstro,
-  siDocker,
-  siFlutter,
-  siGit,
-  siGithub,
-  siGo,
-  siKotlin,
-  siMysql,
-  siNestjs,
-  siNextdotjs,
-  siPhp,
-  siPostgresql,
-  siPrisma,
-  siReact,
-  siTailwindcss,
-  siTypescript,
-} from 'simple-icons';
+import * as simpleIcons from 'simple-icons';
 import type { SimpleIcon } from 'simple-icons';
+import { stackGroups, type BadgeColor } from '../data/stack';
 
 type BrandIcon = Pick<SimpleIcon, 'path' | 'hex' | 'title'> & { viewBox?: string };
-
-interface BadgeItem {
-  icon: BrandIcon;
-  name: string;
-  color: 'blue' | 'green' | 'pink' | 'yellow' | 'mauve' | 'peach' | 'teal';
-}
 
 const vscodeIcon: BrandIcon = {
   title: 'Visual Studio Code',
@@ -34,7 +12,26 @@ const vscodeIcon: BrandIcon = {
   path: 'M90.767 127.126a7.968 7.968 0 0 0 6.35-.244l26.353-12.681a8 8 0 0 0 4.53-7.209V21.009a8 8 0 0 0-4.53-7.21L97.117 1.12a7.97 7.97 0 0 0-9.093 1.548l-50.45 46.026L15.6 32.013a5.328 5.328 0 0 0-6.807.302l-7.048 6.411a5.335 5.335 0 0 0-.006 7.888L20.796 64 1.74 81.387a5.336 5.336 0 0 0 .006 7.887l7.048 6.411a5.327 5.327 0 0 0 6.807.303l21.974-16.68 50.45 46.025a7.96 7.96 0 0 0 2.743 1.793Zm5.252-92.183L57.74 64l38.28 29.058V34.943Z',
 };
 
-const colorMap: Record<BadgeItem['color'], string> = {
+const iconRegistry = simpleIcons as Record<string, unknown>;
+
+function resolveIcon(name?: string): BrandIcon | undefined {
+  if (!name) return undefined;
+  if (name === 'vscode') return vscodeIcon;
+  const candidate = iconRegistry[name];
+  if (
+    candidate &&
+    typeof candidate === 'object' &&
+    'path' in candidate &&
+    'hex' in candidate &&
+    'title' in candidate
+  ) {
+    return candidate as BrandIcon;
+  }
+  console.warn(`[CodeBlock] Icono "${name}" no encontrado en simple-icons.`);
+  return undefined;
+}
+
+const colorMap: Record<BadgeColor, string> = {
   blue: 'badge-blue',
   green: 'badge-green',
   pink: 'badge-pink',
@@ -44,37 +41,8 @@ const colorMap: Record<BadgeItem['color'], string> = {
   teal: 'badge-teal',
 };
 
-const portfolioBadges: BadgeItem[] = [
-  { icon: siReact, name: 'React', color: 'blue' },
-  { icon: siAstro, name: 'Astro', color: 'peach' },
-  { icon: siTailwindcss, name: 'Tailwind CSS', color: 'teal' },
-  { icon: siTypescript, name: 'TypeScript', color: 'blue' },
-];
-
-const backendBadges: BadgeItem[] = [
-  { icon: siGo, name: 'Go', color: 'teal' },
-  { icon: siNextdotjs, name: 'Next.js', color: 'blue' },
-  { icon: siNestjs, name: 'NestJS', color: 'pink' },
-  { icon: siPrisma, name: 'Prisma', color: 'teal' },
-  { icon: siKotlin, name: 'Kotlin', color: 'mauve' },
-  { icon: siPhp, name: 'PHP', color: 'mauve' },
-  { icon: siMysql, name: 'MySQL', color: 'yellow' },
-  { icon: siPostgresql, name: 'PostgreSQL', color: 'blue' },
-];
-
-const mobileBadges: BadgeItem[] = [
-  { icon: siFlutter, name: 'Flutter', color: 'blue' },
-  { icon: siReact, name: 'React Native', color: 'teal' },
-];
-
-const toolsBadges: BadgeItem[] = [
-  { icon: siGithub, name: 'GitHub', color: 'mauve' },
-  { icon: siGit, name: 'Git', color: 'peach' },
-  { icon: siDocker, name: 'Docker', color: 'blue' },
-  { icon: vscodeIcon, name: 'VS Code', color: 'blue' },
-];
-
 const startLine = 10;
+const closingLine = startLine + 2 + stackGroups.length * 2;
 ---
 
 <div>
@@ -86,144 +54,75 @@ const startLine = 10;
     </div>
   </div>
 
-  <!-- Line 11: Empty -->
+  <!-- Empty line -->
   <div class="flex items-start hover:bg-white/[0.02] transition-colors">
     <span class="line-number shrink-0 py-0.5">{startLine + 1}</span>
     <div class="flex-1 py-0.5 pr-4"><span>&nbsp;</span></div>
   </div>
 
-  <!-- Line 12: portfolio -->
-  <div class="flex items-start hover:bg-white/[0.02] transition-colors">
-    <span class="line-number shrink-0 py-0.5">{startLine + 2}</span>
-    <div class="flex-1 py-0.5 pr-4">
-      <div class="flex items-center flex-wrap gap-2 ml-8">
-        <span class="syntax-attribute">portfolio:</span>
-        {portfolioBadges.map((badge) => (
-          <span class={`badge ${colorMap[badge.color] || 'badge-blue'}`}>
-            <svg
-              aria-hidden="true"
-              class="w-4 h-4 shrink-0"
-              viewBox={badge.icon.viewBox ?? '0 0 24 24'}
-              fill={'#' + badge.icon.hex}
-              focusable="false"
-            >
-              <path d={badge.icon.path} />
-            </svg>
-            {badge.name}
-          </span>
-        ))}
-        <span class="syntax-comment"><span class="lang-es">// Stack utilizado en este sitio</span><span class="lang-en">// Built with these technologies</span></span>
-      </div>
-    </div>
-  </div>
+  {stackGroups.map((group, idx) => {
+    const lineNum = startLine + 2 + idx * 2;
+    const sameLabel = group.label.es === group.label.en;
+    return (
+      <>
+        <div class="flex items-start hover:bg-white/[0.02] transition-colors">
+          <span class="line-number shrink-0 py-0.5">{lineNum}</span>
+          <div class="flex-1 py-0.5 pr-4">
+            <div class="flex items-center flex-wrap gap-2 ml-8">
+              <span class="syntax-attribute">
+                {sameLabel ? (
+                  group.label.es
+                ) : (
+                  <><span class="lang-es">{group.label.es}</span><span class="lang-en">{group.label.en}</span></>
+                )}
+              </span>
+              {group.items.map((item) => {
+                const icon = resolveIcon(item.icon);
+                return (
+                  <span class={`badge ${colorMap[item.color] || 'badge-blue'}`}>
+                    {icon && (
+                      <svg
+                        aria-hidden="true"
+                        class="w-4 h-4 shrink-0"
+                        viewBox={icon.viewBox ?? '0 0 24 24'}
+                        fill={'#' + icon.hex}
+                        focusable="false"
+                      >
+                        <path d={icon.path} />
+                      </svg>
+                    )}
+                    {item.name}
+                  </span>
+                );
+              })}
+              {group.comment && (
+                <span class="syntax-comment">
+                  <span class="lang-es">{group.comment.es}</span><span class="lang-en">{group.comment.en}</span>
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
 
-  <!-- Line 13: Empty -->
-  <div class="flex items-start hover:bg-white/[0.02] transition-colors">
-    <span class="line-number shrink-0 py-0.5">{startLine + 3}</span>
-    <div class="flex-1 py-0.5 pr-4"><span>&nbsp;</span></div>
-  </div>
+        <div class="flex items-start hover:bg-white/[0.02] transition-colors">
+          <span class="line-number shrink-0 py-0.5">{lineNum + 1}</span>
+          <div class="flex-1 py-0.5 pr-4"><span>&nbsp;</span></div>
+        </div>
+      </>
+    );
+  })}
 
-  <!-- Line 14: backend -->
+  <!-- }; -->
   <div class="flex items-start hover:bg-white/[0.02] transition-colors">
-    <span class="line-number shrink-0 py-0.5">{startLine + 4}</span>
-    <div class="flex-1 py-0.5 pr-4">
-      <div class="flex items-center flex-wrap gap-2 ml-8">
-        <span class="syntax-attribute">backend:</span>
-        {backendBadges.map((badge) => (
-          <span class={`badge ${colorMap[badge.color] || 'badge-blue'}`}>
-            <svg
-              aria-hidden="true"
-              class="w-4 h-4 shrink-0"
-              viewBox={badge.icon.viewBox ?? '0 0 24 24'}
-              fill={'#' + badge.icon.hex}
-              focusable="false"
-            >
-              <path d={badge.icon.path} />
-            </svg>
-            {badge.name}
-          </span>
-        ))}
-      </div>
-    </div>
-  </div>
-
-  <!-- Line 15: Empty -->
-  <div class="flex items-start hover:bg-white/[0.02] transition-colors">
-    <span class="line-number shrink-0 py-0.5">{startLine + 5}</span>
-    <div class="flex-1 py-0.5 pr-4"><span>&nbsp;</span></div>
-  </div>
-
-  <!-- Line 16: mobile -->
-  <div class="flex items-start hover:bg-white/[0.02] transition-colors">
-    <span class="line-number shrink-0 py-0.5">{startLine + 6}</span>
-    <div class="flex-1 py-0.5 pr-4">
-      <div class="flex items-center flex-wrap gap-2 ml-8">
-        <span class="syntax-attribute">mobile:</span>
-        {mobileBadges.map((badge) => (
-          <span class={`badge ${colorMap[badge.color] || 'badge-blue'}`}>
-            <svg
-              aria-hidden="true"
-              class="w-4 h-4 shrink-0"
-              viewBox={badge.icon.viewBox ?? '0 0 24 24'}
-              fill={'#' + badge.icon.hex}
-              focusable="false"
-            >
-              <path d={badge.icon.path} />
-            </svg>
-            {badge.name}
-          </span>
-        ))}
-      </div>
-    </div>
-  </div>
-
-  <!-- Line 17: Empty -->
-  <div class="flex items-start hover:bg-white/[0.02] transition-colors">
-    <span class="line-number shrink-0 py-0.5">{startLine + 7}</span>
-    <div class="flex-1 py-0.5 pr-4"><span>&nbsp;</span></div>
-  </div>
-
-  <!-- Line 18: herramientas / tools -->
-  <div class="flex items-start hover:bg-white/[0.02] transition-colors">
-    <span class="line-number shrink-0 py-0.5">{startLine + 8}</span>
-    <div class="flex-1 py-0.5 pr-4">
-      <div class="flex items-center flex-wrap gap-2 ml-8">
-        <span class="syntax-attribute"><span class="lang-es">herramientas:</span><span class="lang-en">tools:</span></span>
-        {toolsBadges.map((badge) => (
-          <span class={`badge ${colorMap[badge.color] || 'badge-blue'}`}>
-            <svg
-              aria-hidden="true"
-              class="w-4 h-4 shrink-0"
-              viewBox={badge.icon.viewBox ?? '0 0 24 24'}
-              fill={'#' + badge.icon.hex}
-              focusable="false"
-            >
-              <path d={badge.icon.path} />
-            </svg>
-            {badge.name}
-          </span>
-        ))}
-      </div>
-    </div>
-  </div>
-
-  <!-- Line 19: Empty -->
-  <div class="flex items-start hover:bg-white/[0.02] transition-colors">
-    <span class="line-number shrink-0 py-0.5">{startLine + 9}</span>
-    <div class="flex-1 py-0.5 pr-4"><span>&nbsp;</span></div>
-  </div>
-
-  <!-- Line 20: }; -->
-  <div class="flex items-start hover:bg-white/[0.02] transition-colors">
-    <span class="line-number shrink-0 py-0.5">{startLine + 10}</span>
+    <span class="line-number shrink-0 py-0.5">{closingLine}</span>
     <div class="flex-1 py-0.5 pr-4">
       <span class="syntax-punctuation">{'};'}</span>
     </div>
   </div>
 
-  <!-- Line 21: Empty -->
+  <!-- Final empty line -->
   <div class="flex items-start hover:bg-white/[0.02] transition-colors">
-    <span class="line-number shrink-0 py-0.5">{startLine + 11}</span>
+    <span class="line-number shrink-0 py-0.5">{closingLine + 1}</span>
     <div class="flex-1 py-0.5 pr-4"><span>&nbsp;</span></div>
   </div>
 </div>

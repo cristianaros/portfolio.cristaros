@@ -1,3 +1,7 @@
+---
+import { profile } from '../data/profile';
+---
+
 <!-- Gear Button (inside Activity Bar) -->
 <button
   type="button"
@@ -184,10 +188,10 @@
         <span class="lang-es">Acerca de</span><span class="lang-en">About</span>
       </div>
       <div class="bg-vscode-surface0/20 rounded-lg p-3 text-[12px] space-y-1.5">
-        <div class="text-vscode-accent font-semibold">Portfolio V1.1</div>
+        <div class="text-vscode-accent font-semibold">{profile.version}</div>
         <div class="text-vscode-textMuted">
           <span class="lang-es">Construido por</span><span class="lang-en">Built by</span>{" "}
-          <span class="text-vscode-accent">Cristian Aros</span>
+          <span class="text-vscode-accent">{profile.name}</span>
         </div>
         <ul class="text-vscode-textMuted space-y-1 pt-1">
           <li>

@@ -1,16 +1,13 @@
 ---
-import { projects, type ProjectCategory } from '../data/projects';
-
-const categoryColors: Record<ProjectCategory, string> = {
-  Web: 'badge-blue',
-  Mobile: 'badge-green',
-  SaaS: 'badge-mauve',
-};
+import { projects, categoryConfig } from '../data/projects';
 
 const allCategories = projects.flatMap((project) =>
   Array.isArray(project.category) ? project.category : [project.category]
 );
 const categories = ['all', ...new Set(allCategories)] as const;
+
+const getCategoryMeta = (cat: string) =>
+  categoryConfig[cat] ?? { color: 'badge-blue' };
 ---
 
 <div class="w-full max-w-6xl mx-auto px-4 py-6 sm:px-6 md:px-8 md:py-10">
@@ -31,6 +28,7 @@ const categories = ['all', ...new Set(allCategories)] as const;
   <div class="flex flex-wrap gap-2 mb-6">
     {categories.map((cat) => {
       const isAll = cat === 'all';
+      const label = getCategoryMeta(cat).label;
       return (
         <button
           type="button"
@@ -44,8 +42,8 @@ const categories = ['all', ...new Set(allCategories)] as const;
         >
           {cat === 'all' ? (
             <><span class="lang-es">Todos</span><span class="lang-en">All</span></>
-          ) : cat === 'Mobile' ? (
-            <><span class="lang-es">Móvil</span><span class="lang-en">Mobile</span></>
+          ) : label ? (
+            <><span class="lang-es">{label.es}</span><span class="lang-en">{label.en}</span></>
           ) : (
             cat
           )}
@@ -83,15 +81,18 @@ const categories = ['all', ...new Set(allCategories)] as const;
                 </h2>
               </div>
               <div class="flex flex-wrap justify-end gap-1">
-                {projectCategories.map((category) => (
-                  <span class={`badge ${categoryColors[category]} text-[10px]`}>
-                    {category === 'Mobile' ? (
-                      <><span class="lang-es">Móvil</span><span class="lang-en">Mobile</span></>
-                    ) : (
-                      category
-                    )}
-                  </span>
-                ))}
+                {projectCategories.map((category) => {
+                  const meta = getCategoryMeta(category);
+                  return (
+                    <span class={`badge ${meta.color} text-[10px]`}>
+                      {meta.label ? (
+                        <><span class="lang-es">{meta.label.es}</span><span class="lang-en">{meta.label.en}</span></>
+                      ) : (
+                        category
+                      )}
+                    </span>
+                  );
+                })}
               </div>
             </div>
 

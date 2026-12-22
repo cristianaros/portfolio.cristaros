@@ -1,3 +1,7 @@
+---
+import { profile } from '../data/profile';
+---
+
 <div
   id="ide-terminal"
   transition:persist="terminal"
@@ -42,60 +46,57 @@
   <div
     id="terminal-content"
     class="p-2 sm:p-3 font-mono text-[12px] sm:text-[13px] space-y-1 overflow-auto hidden sm:block sm:min-h-[104px] sm:max-h-[128px]">
-    <!-- Line 1 -->
-    <div data-terminal-line="0">
-      <div class="flex items-center gap-2 flex-wrap">
-        <span class="text-vscode-accent">→</span>
-        <span class="text-vscode-green">~/portfolio</span>
-        <span class="text-vscode-text">git checkout </span>
-        <span class="text-vscode-peach font-semibold">
-          <span class="lang-es">feature/portfolio-cristianaros</span><span class="lang-en">feature/new-design</span>
-        </span>
+    {profile.terminal.lines.map((line, idx) => (
+      <div data-terminal-line={String(idx)}>
+        {line.prompt ? (
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-vscode-accent">→</span>
+            <span class="text-vscode-green">{line.prompt}</span>
+            <span class="text-vscode-text">{line.command}</span>
+            {line.highlight && (
+              <span class="text-vscode-peach font-semibold">
+                {line.highlight.es === line.highlight.en ? (
+                  line.highlight.es
+                ) : (
+                  <><span class="lang-es">{line.highlight.es}</span><span class="lang-en">{line.highlight.en}</span></>
+                )}
+              </span>
+            )}
+          </div>
+        ) : line.success ? (
+          <div class="flex items-center gap-2">
+            <span class="text-vscode-green">✔</span>
+            <span class="text-vscode-text">
+              <span class="lang-es">{line.output?.es}</span><span class="lang-en">{line.output?.en}</span>
+            </span>
+          </div>
+        ) : line.link ? (
+          <div class="flex items-center gap-2">
+            <span class="text-vscode-textMuted">
+              {line.output?.es === line.output?.en ? (
+                line.output?.es
+              ) : (
+                <><span class="lang-es">{line.output?.es}</span><span class="lang-en">{line.output?.en}</span></>
+              )}
+            </span>
+            <a
+              href={line.link}
+              class="text-vscode-accent underline hover:text-vscode-accentAlt transition-colors"
+              target="_blank"
+              rel="noopener noreferrer">{line.link}</a>
+          </div>
+        ) : (
+          <div class="text-vscode-textSubtle pl-6">
+            <span class="lang-es">{line.output?.es}</span><span class="lang-en">{line.output?.en}</span>
+          </div>
+        )}
       </div>
-    </div>
-
-    <!-- Line 2 -->
-    <div data-terminal-line="1">
-      <div class="text-vscode-textSubtle pl-6">
-        <span class="lang-es">Cambiado a rama 'feature/portfolio-cristianaros'</span><span class="lang-en">Switched to branch 'feature/new-design'</span>
-      </div>
-    </div>
-
-    <!-- Line 3 -->
-    <div data-terminal-line="2">
-      <div class="flex items-center gap-2 flex-wrap">
-        <span class="text-vscode-accent">→</span>
-        <span class="text-vscode-green">~/portfolio</span>
-        <span class="text-vscode-text">npm run build</span>
-      </div>
-    </div>
-
-    <!-- Line 4 -->
-    <div data-terminal-line="3">
-      <div class="flex items-center gap-2">
-        <span class="text-vscode-green">✔</span>
-        <span class="text-vscode-text">
-          <span class="lang-es">Listo en 24ms</span><span class="lang-en">Ready in 24ms</span>
-        </span>
-      </div>
-    </div>
-
-    <!-- Line 5 -->
-    <div data-terminal-line="4">
-      <div class="flex items-center gap-2">
-        <span class="text-vscode-textMuted">NETWORK:</span>
-        <a
-          href="https://www.cristianaros.dev/"
-          class="text-vscode-accent underline hover:text-vscode-accentAlt transition-colors"
-          target="_blank"
-          rel="noopener noreferrer">https://www.cristianaros.dev/</a>
-      </div>
-    </div>
+    ))}
 
     <!-- Blinking cursor -->
     <div id="terminal-cursor" class="flex items-center gap-2 mt-1">
       <span class="text-vscode-accent">→</span>
-      <span class="text-vscode-green">~/portfolio</span>
+      <span class="text-vscode-green">{profile.terminal.prompt}</span>
       <span class="w-2 h-4 bg-vscode-text animate-cursor-blink"></span>
     </div>
   </div>

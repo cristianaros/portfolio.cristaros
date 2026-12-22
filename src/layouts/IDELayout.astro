@@ -1,5 +1,6 @@
 ---
-import ActivityBarWidgets from "../components/ActivityBarWidgets";
+import SettingsPanel from "../components/SettingsPanel.astro";
+import jetbrainsMonoWoff2 from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
 import { ClientRouter } from "astro:transitions";
 import SpeedInsights from "@vercel/speed-insights/astro";
 import Analytics from "@vercel/analytics/astro";
@@ -15,6 +16,10 @@ const isExperience = activeFile === "experiencia.md" || activeFile === "experien
 const experienceHref = activeFile === "experience.md" ? "/experience" : "/experiencia";
 const experienceLabel = activeFile === "experience.md" ? "experience.md" : "experiencia.md";
 const activeFileEn = activeFile === "proyectos.json" ? "projects.json" : activeFile;
+const canonicalUrl = new URL(
+  Astro.url.pathname,
+  Astro.site ?? "https://www.cristianaros.dev",
+).href;
 ---
 
 <!doctype html>
@@ -30,7 +35,7 @@ const activeFileEn = activeFile === "proyectos.json" ? "projects.json" : activeF
       data-en-content="Professional VS Code-inspired portfolio by Cristian Aros, a full-stack developer."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://portfolio.cristaros.com/" />
+    <meta property="og:url" content={canonicalUrl} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="description"
@@ -38,17 +43,115 @@ const activeFileEn = activeFile === "proyectos.json" ? "projects.json" : activeF
       data-en-content="Cristian Aros's portfolio — computer engineering and software development"
     />
     <meta name="author" content="Cristian Aros" />
+    <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" href={jetbrainsMonoWoff2} as="font" type="font/woff2" crossorigin />
     <title>{title}</title>
     <ClientRouter />
     <script is:inline>
-      // Prevent flash of wrong theme
+      // Synchronous Zero-FOUC locale & settings before first paint and before View Transition swaps
       (function () {
-        const getLocale = () => {
-          if (/^\/experience\/?$/.test(location.pathname)) return "en";
-          if (/^\/experiencia\/?$/.test(location.pathname)) return "es";
+        const defaultSettings = {
+          theme: "dark",
+          fontSize: 14,
+          showLineNumbers: true,
+          terminalVisible: true,
+        };
+
+        const controlLabels = {
+          "Explorador": "Explorer",
+          "Buscar (no disponible)": "Search (unavailable)",
+          "Cuenta (no disponible)": "Account (unavailable)",
+          "Más acciones del explorador (no disponible)": "More explorer actions (unavailable)",
+          "Panel (no disponible)": "Panel (unavailable)",
+          "Barra lateral secundaria (no disponible)": "Secondary sidebar (unavailable)",
+        };
+        const reverseControlLabels = Object.fromEntries(
+          Object.entries(controlLabels).map(([es, en]) => [en, es]),
+        );
+
+        const clampFontSize = (raw) => {
+          const legacy = { small: 12, medium: 14, large: 16 };
+          if (typeof raw === "number" && Number.isFinite(raw)) {
+            return Math.min(24, Math.max(10, Math.round(raw)));
+          }
+          if (typeof raw === "string" && raw in legacy) {
+            return legacy[raw];
+          }
+          const parsed = Number(raw);
+          if (Number.isFinite(parsed) && parsed > 0) {
+            return Math.min(24, Math.max(10, Math.round(parsed)));
+          }
+          return defaultSettings.fontSize;
+        };
+
+        const readSettings = () => {
+          try {
+            const stored = localStorage.getItem("portfolio-settings");
+            if (stored) {
+              const parsed = JSON.parse(stored);
+              const fallbackTheme =
+                localStorage.getItem("portfolio-theme") === "light" ? "light" : "dark";
+              const theme =
+                parsed.theme === "light" || parsed.theme === "dark"
+                  ? parsed.theme
+                  : fallbackTheme;
+              return {
+                theme,
+                fontSize: clampFontSize(parsed.fontSize),
+                showLineNumbers: parsed.showLineNumbers !== false,
+                terminalVisible: parsed.terminalVisible !== false,
+              };
+            }
+            const legacyTheme = localStorage.getItem("portfolio-theme");
+            if (legacyTheme === "light" || legacyTheme === "dark") {
+              return { ...defaultSettings, theme: legacyTheme };
+            }
+          } catch {}
+          return { ...defaultSettings };
+        };
+
+        const applySettingsToDoc = (doc, settings) => {
+          const s = settings || readSettings();
+          const docEl = doc.documentElement;
+          docEl.setAttribute("data-theme", s.theme);
+          doc.querySelector('meta[name="theme-color"]')?.setAttribute(
+            "content",
+            s.theme === "light" ? "#fafafa" : "#1e1e2e",
+          );
+          docEl.style.setProperty("--editor-font-size", s.fontSize + "px");
+          docEl.setAttribute("data-line-numbers", s.showLineNumbers ? "true" : "false");
+          docEl.setAttribute("data-terminal-visible", s.terminalVisible ? "true" : "false");
+          return s;
+        };
+
+        const saveAndApplySettings = (patch) => {
+          const current = readSettings();
+          const next = {
+            theme: patch.theme === "light" || patch.theme === "dark" ? patch.theme : current.theme,
+            fontSize: patch.fontSize !== undefined ? clampFontSize(patch.fontSize) : current.fontSize,
+            showLineNumbers:
+              typeof patch.showLineNumbers === "boolean"
+                ? patch.showLineNumbers
+                : current.showLineNumbers,
+            terminalVisible:
+              typeof patch.terminalVisible === "boolean"
+                ? patch.terminalVisible
+                : current.terminalVisible,
+          };
+          try {
+            localStorage.setItem("portfolio-settings", JSON.stringify(next));
+            localStorage.setItem("portfolio-theme", next.theme);
+          } catch {}
+          applySettingsToDoc(document, next);
+          window.dispatchEvent(new CustomEvent("portfolio-settings", { detail: next }));
+          return next;
+        };
+
+        const getLocale = (pathname) => {
+          const path = pathname || location.pathname;
+          if (/^\/experience\/?$/.test(path)) return "en";
+          if (/^\/experiencia\/?$/.test(path)) return "es";
           try {
             const selected = localStorage.getItem("portfolio-locale");
             if (selected === "es" || selected === "en") return selected;
@@ -56,71 +159,157 @@ const activeFileEn = activeFile === "proyectos.json" ? "projects.json" : activeF
           const preferred = navigator.languages?.[0] || navigator.language || "es";
           return preferred.toLowerCase().startsWith("en") ? "en" : "es";
         };
-        const setLocale = () => {
-          const locale = getLocale();
-          if (/^\/(experience|experiencia)\/?$/.test(location.pathname)) {
-            try { localStorage.setItem("portfolio-locale", locale); } catch {}
+
+        const applyLocaleToDoc = (doc, explicitLocale, pathname) => {
+          const path = pathname || location.pathname;
+          const locale =
+            explicitLocale === "es" || explicitLocale === "en"
+              ? explicitLocale
+              : getLocale(path);
+          if (!explicitLocale && /^\/(experience|experiencia)\/?$/.test(path)) {
+            try {
+              localStorage.setItem("portfolio-locale", locale);
+            } catch {}
           }
-          document.documentElement.lang = locale;
-          document.documentElement.dataset.locale = locale;
-          document.querySelectorAll("[data-set-locale]").forEach((button) => {
-            button.setAttribute("aria-pressed", String(button.getAttribute("data-set-locale") === locale));
+          const docEl = doc.documentElement;
+          docEl.lang = locale;
+          docEl.dataset.locale = locale;
+
+          doc.querySelectorAll("[data-set-locale]").forEach((button) => {
+            button.setAttribute(
+              "aria-pressed",
+              String(button.getAttribute("data-set-locale") === locale),
+            );
           });
-          const controlLabels = {
-            "Explorador": "Explorer",
-            "Buscar (no disponible)": "Search (unavailable)",
-            "Cuenta (no disponible)": "Account (unavailable)",
-            "Más acciones del explorador (no disponible)": "More explorer actions (unavailable)",
-            "Panel (no disponible)": "Panel (unavailable)",
-            "Barra lateral secundaria (no disponible)": "Secondary sidebar (unavailable)",
-          };
-          if (locale === "en") {
-            document.querySelectorAll("[aria-label], [title]").forEach((element) => {
-              for (const attribute of ["aria-label", "title"]) {
-                const original = element.getAttribute(attribute);
-                if (original && controlLabels[original]) element.setAttribute(attribute, controlLabels[original]);
+
+          doc.querySelectorAll("[aria-label], [title]").forEach((element) => {
+            for (const [attr, esAttr, enAttr] of [
+              ["aria-label", "data-es-aria", "data-en-aria"],
+              ["title", "data-es-title", "data-en-title"],
+            ]) {
+              const val = element.getAttribute(attr);
+              if (!val) continue;
+              if (controlLabels[val]) {
+                if (!element.hasAttribute(esAttr)) element.setAttribute(esAttr, val);
+                if (!element.hasAttribute(enAttr)) element.setAttribute(enAttr, controlLabels[val]);
+              } else if (reverseControlLabels[val]) {
+                if (!element.hasAttribute(esAttr)) element.setAttribute(esAttr, reverseControlLabels[val]);
+                if (!element.hasAttribute(enAttr)) element.setAttribute(enAttr, val);
               }
-            });
-          }
-          document.querySelectorAll("[data-en]").forEach((element) => {
-            if (locale === "en") element.textContent = element.getAttribute("data-en");
+            }
           });
-          document.querySelectorAll("[data-en-href]").forEach((element) => {
-            if (locale === "en") element.setAttribute("href", element.getAttribute("data-en-href"));
+
+          doc.querySelectorAll("[data-en]").forEach((element) => {
+            if (!element.hasAttribute("data-es")) {
+              const initialText = element.textContent ?? "";
+              const enText = element.getAttribute("data-en") ?? "";
+              element.setAttribute(
+                "data-es",
+                initialText === "experience.md" && enText === "experience.md"
+                  ? "experiencia.md"
+                  : initialText,
+              );
+            }
+            const nextText =
+              locale === "en"
+                ? element.getAttribute("data-en")
+                : element.getAttribute("data-es");
+            if (nextText !== null) element.textContent = nextText;
           });
-          document.querySelectorAll("[data-en-aria]").forEach((element) => {
-            if (locale === "en") element.setAttribute("aria-label", element.getAttribute("data-en-aria"));
+
+          doc.querySelectorAll("[data-en-href]").forEach((element) => {
+            if (!element.hasAttribute("data-es-href")) {
+              const initialHref = element.getAttribute("href") ?? "";
+              element.setAttribute(
+                "data-es-href",
+                initialHref === "/experience" ? "/experiencia" : initialHref,
+              );
+            }
+            const nextHref =
+              locale === "en"
+                ? element.getAttribute("data-en-href")
+                : element.getAttribute("data-es-href");
+            if (nextHref !== null) element.setAttribute("href", nextHref);
           });
-          document.querySelectorAll("[data-en-title]").forEach((element) => {
-            if (locale === "en") element.setAttribute("title", element.getAttribute("data-en-title"));
+
+          doc.querySelectorAll("[data-en-aria]").forEach((element) => {
+            if (!element.hasAttribute("data-es-aria")) {
+              element.setAttribute("data-es-aria", element.getAttribute("aria-label") ?? "");
+            }
+            const nextAria =
+              locale === "en"
+                ? element.getAttribute("data-en-aria")
+                : element.getAttribute("data-es-aria");
+            if (nextAria !== null) element.setAttribute("aria-label", nextAria);
           });
-          document.querySelectorAll("[data-en-content]").forEach((element) => {
-            if (locale === "en") element.setAttribute("content", element.getAttribute("data-en-content"));
+
+          doc.querySelectorAll("[data-en-title]").forEach((element) => {
+            if (!element.hasAttribute("data-es-title")) {
+              element.setAttribute("data-es-title", element.getAttribute("title") ?? "");
+            }
+            const nextTitle =
+              locale === "en"
+                ? element.getAttribute("data-en-title")
+                : element.getAttribute("data-es-title");
+            if (nextTitle !== null) element.setAttribute("title", nextTitle);
           });
+
+          doc.querySelectorAll("[data-en-content]").forEach((element) => {
+            if (!element.hasAttribute("data-es-content")) {
+              element.setAttribute("data-es-content", element.getAttribute("content") ?? "");
+            }
+            const nextContent =
+              locale === "en"
+                ? element.getAttribute("data-en-content")
+                : element.getAttribute("data-es-content");
+            if (nextContent !== null) element.setAttribute("content", nextContent);
+          });
+
+          return locale;
         };
-        setLocale();
-        document.addEventListener("DOMContentLoaded", setLocale, { once: true });
-        const syncThemeColor = () => {
-          const theme = document.documentElement.getAttribute("data-theme");
-          document.querySelector('meta[name="theme-color"]')?.setAttribute(
-            "content",
-            theme === "light" ? "#fafafa" : "#1e1e2e",
+
+        window.__readPortfolioSettings = readSettings;
+        window.__applyPortfolioSettings = (doc) => applySettingsToDoc(doc || document);
+        window.__saveAndApplyPortfolioSettings = saveAndApplySettings;
+        window.__applyPortfolioLocale = (doc) => applyLocaleToDoc(doc || document);
+        window.__setPortfolioLocale = (nextLocale) => {
+          if (nextLocale !== "es" && nextLocale !== "en") return;
+          try {
+            localStorage.setItem("portfolio-locale", nextLocale);
+          } catch {}
+          applyLocaleToDoc(document, nextLocale);
+          window.dispatchEvent(
+            new CustomEvent("portfolio-locale-change", { detail: { locale: nextLocale } }),
           );
         };
-        try {
-          const stored = localStorage.getItem("portfolio-theme");
-          if (stored === "light" || stored === "dark") {
-            document.documentElement.setAttribute("data-theme", stored);
-          }
-        } catch {}
-        syncThemeColor();
-        document.addEventListener("astro:after-swap", syncThemeColor);
-        document.addEventListener("astro:after-swap", setLocale);
-        document.addEventListener("astro:page-load", setLocale);
+
+        applySettingsToDoc(document);
+        applyLocaleToDoc(document);
+
+        if (!window.__portfolioHeadListenersBound) {
+          window.__portfolioHeadListenersBound = true;
+          document.addEventListener("DOMContentLoaded", () => applyLocaleToDoc(document), {
+            once: true,
+          });
+          document.addEventListener("astro:before-swap", (event) => {
+            const nextDoc = event.newDocument;
+            const targetPath = event.to?.pathname || location.pathname;
+            if (nextDoc) {
+              applySettingsToDoc(nextDoc);
+              const nextLocale = applyLocaleToDoc(nextDoc, undefined, targetPath);
+              applyLocaleToDoc(document, nextLocale, targetPath);
+            }
+          });
+          document.addEventListener("astro:page-load", () => {
+            applySettingsToDoc(document);
+            applyLocaleToDoc(document);
+          });
+        }
       })();
     </script>
   </head>
   <body
+    transition:animate="none"
     class="h-screen w-screen overflow-hidden bg-vscode-bg text-vscode-text font-mono flex flex-col"
     style="height:100vh;height:100dvh;min-height:100dvh">
     <!-- ===== MOBILE HEADER (visible only on small screens) ===== -->
@@ -343,8 +532,8 @@ const activeFileEn = activeFile === "proyectos.json" ? "projects.json" : activeF
           >
         </button>
 
-        <!-- Settings (React Island) -->
-        <ActivityBarWidgets client:load />
+        <!-- Settings -->
+        <SettingsPanel />
       </aside>
 
       <!-- ===== SIDEBAR EXPLORER (hidden on mobile) ===== -->
@@ -602,7 +791,7 @@ const activeFileEn = activeFile === "proyectos.json" ? "projects.json" : activeF
         </div>
 
         <!-- Editor Content -->
-        <div class="flex-1 overflow-y-auto bg-vscode-editor">
+        <div class="flex-1 overflow-hidden flex flex-col bg-vscode-editor">
           <slot />
         </div>
       </main>
@@ -649,10 +838,16 @@ const activeFileEn = activeFile === "proyectos.json" ? "projects.json" : activeF
       </div>
     </footer>
 
+    <script is:inline>
+      window.__applyPortfolioLocale && window.__applyPortfolioLocale();
+    </script>
+
     <!-- ===== SCRIPTS ===== -->
     <script>
+      import { navigate } from "astro:transitions/client";
+
       // The router swaps layout controls; bind them again after every page load.
-      let layoutEvents;
+      let layoutEvents: AbortController | undefined;
       document.addEventListener("astro:page-load", () => {
         layoutEvents?.abort();
         layoutEvents = new AbortController();
@@ -664,9 +859,9 @@ const activeFileEn = activeFile === "proyectos.json" ? "projects.json" : activeF
             if (document.documentElement.lang === selected) return;
             try { localStorage.setItem("portfolio-locale", selected); } catch {}
             if (/^\/(experience|experiencia)\/?$/.test(location.pathname)) {
-              location.assign(selected === "en" ? "/experience" : "/experiencia");
+              navigate(selected === "en" ? "/experience" : "/experiencia");
             } else {
-              location.reload();
+              (window as unknown as { __setPortfolioLocale?: (l: "es" | "en") => void }).__setPortfolioLocale?.(selected);
             }
           }, { signal });
         });

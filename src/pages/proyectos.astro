@@ -1,7 +1,7 @@
 ---
 import IDELayout from "../layouts/IDELayout.astro";
-import ProjectGallery from "../components/ProjectGallery";
-import Terminal from "../components/Terminal";
+import ProjectGallery from "../components/ProjectGallery.astro";
+import Terminal from "../components/Terminal.astro";
 import "../styles/global.css";
 ---
 
@@ -11,7 +11,7 @@ import "../styles/global.css";
     <div class="flex-1 overflow-y-auto" id="editor-content">
       <!-- Project Gallery Section -->
       <section id="projects-section">
-        <ProjectGallery client:load />
+        <ProjectGallery />
       </section>
 
       <!-- Extra space before terminal -->
@@ -19,6 +19,6 @@ import "../styles/global.css";
     </div>
 
     <!-- Terminal (fixed at bottom) -->
-    <Terminal client:visible transition:persist="terminal" />
+    <Terminal />
   </div>
 </IDELayout>

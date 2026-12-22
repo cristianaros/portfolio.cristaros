@@ -1,0 +1,212 @@
+<div
+  id="ide-terminal"
+  transition:persist="terminal"
+  class="hidden md:block border-t border-vscode-border bg-vscode-terminal mt-auto">
+  <!-- Terminal Header -->
+  <div class="flex items-center justify-between px-4 py-1.5 border-b border-vscode-border bg-vscode-tabs">
+    <div class="flex items-center gap-3">
+      <span class="text-[11px] tracking-wider uppercase text-vscode-textMuted font-semibold flex items-center gap-1.5">
+        <svg aria-hidden="true" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+          ></path>
+        </svg>
+        Terminal
+      </span>
+    </div>
+    <div class="flex items-center gap-2 text-vscode-textMuted">
+      <button
+        type="button"
+        id="terminal-expand-btn"
+        class="hover:text-vscode-text transition-colors text-sm leading-none px-2 py-1 rounded-sm focus-visible:ring-2 focus-visible:ring-vscode-accent focus-visible:outline-none"
+        aria-label="Expandir terminal"
+        data-en-aria="Expand terminal"
+        aria-expanded="false"
+        title="Expandir terminal"
+        data-en-title="Expand terminal">⌃</button>
+      <button
+        type="button"
+        id="terminal-close-btn"
+        class="hover:text-vscode-text transition-colors text-sm leading-none px-2 py-1 rounded-sm focus-visible:ring-2 focus-visible:ring-vscode-accent focus-visible:outline-none"
+        aria-label="Cerrar terminal"
+        data-en-aria="Close terminal"
+        title="Cerrar terminal"
+        data-en-title="Close terminal">×</button>
+    </div>
+  </div>
+
+  <!-- Terminal Content -->
+  <div
+    id="terminal-content"
+    class="p-2 sm:p-3 font-mono text-[12px] sm:text-[13px] space-y-1 overflow-auto hidden sm:block sm:min-h-[104px] sm:max-h-[128px]">
+    <!-- Line 1 -->
+    <div data-terminal-line="0">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-vscode-accent">→</span>
+        <span class="text-vscode-green">~/portfolio</span>
+        <span class="text-vscode-text">git checkout </span>
+        <span class="text-vscode-peach font-semibold">
+          <span class="lang-es">feature/portfolio-cristianaros</span><span class="lang-en">feature/new-design</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Line 2 -->
+    <div data-terminal-line="1">
+      <div class="text-vscode-textSubtle pl-6">
+        <span class="lang-es">Cambiado a rama 'feature/portfolio-cristianaros'</span><span class="lang-en">Switched to branch 'feature/new-design'</span>
+      </div>
+    </div>
+
+    <!-- Line 3 -->
+    <div data-terminal-line="2">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-vscode-accent">→</span>
+        <span class="text-vscode-green">~/portfolio</span>
+        <span class="text-vscode-text">npm run build</span>
+      </div>
+    </div>
+
+    <!-- Line 4 -->
+    <div data-terminal-line="3">
+      <div class="flex items-center gap-2">
+        <span class="text-vscode-green">✔</span>
+        <span class="text-vscode-text">
+          <span class="lang-es">Listo en 24ms</span><span class="lang-en">Ready in 24ms</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Line 5 -->
+    <div data-terminal-line="4">
+      <div class="flex items-center gap-2">
+        <span class="text-vscode-textMuted">NETWORK:</span>
+        <a
+          href="https://www.cristianaros.dev/"
+          class="text-vscode-accent underline hover:text-vscode-accentAlt transition-colors"
+          target="_blank"
+          rel="noopener noreferrer">https://www.cristianaros.dev/</a>
+      </div>
+    </div>
+
+    <!-- Blinking cursor -->
+    <div id="terminal-cursor" class="flex items-center gap-2 mt-1">
+      <span class="text-vscode-accent">→</span>
+      <span class="text-vscode-green">~/portfolio</span>
+      <span class="w-2 h-4 bg-vscode-text animate-cursor-blink"></span>
+    </div>
+  </div>
+  <script is:inline>
+    try {
+      if (sessionStorage.getItem("terminal-animated") !== "true") {
+        document
+          .querySelectorAll("#ide-terminal [data-terminal-line], #terminal-cursor")
+          .forEach((el) => el.classList.add("hidden"));
+      }
+    } catch {}
+  </script>
+</div>
+
+<script>
+  function initTerminal() {
+    const terminalEl = document.getElementById("ide-terminal");
+    if (!terminalEl || terminalEl.dataset.initialized === "true") return;
+    terminalEl.dataset.initialized = "true";
+
+    const expandBtn = terminalEl.querySelector<HTMLButtonElement>("#terminal-expand-btn");
+    const closeBtn = terminalEl.querySelector<HTMLButtonElement>("#terminal-close-btn");
+    const contentEl = terminalEl.querySelector<HTMLDivElement>("#terminal-content");
+    const lineEls = Array.from(terminalEl.querySelectorAll<HTMLDivElement>("[data-terminal-line]"));
+    const cursorEl = terminalEl.querySelector<HTMLDivElement>("#terminal-cursor");
+
+    let isExpanded = false;
+
+    expandBtn?.addEventListener("click", () => {
+      isExpanded = !isExpanded;
+      expandBtn.setAttribute("aria-expanded", String(isExpanded));
+      expandBtn.textContent = isExpanded ? "⌄" : "⌃";
+
+      const esLabel = isExpanded ? "Contraer terminal" : "Expandir terminal";
+      const enLabel = isExpanded ? "Collapse terminal" : "Expand terminal";
+      expandBtn.setAttribute("data-es-aria", esLabel);
+      expandBtn.setAttribute("data-en-aria", enLabel);
+      expandBtn.setAttribute("data-es-title", esLabel);
+      expandBtn.setAttribute("data-en-title", enLabel);
+
+      const isEn = document.documentElement.dataset.locale === "en";
+      expandBtn.setAttribute("aria-label", isEn ? enLabel : esLabel);
+      expandBtn.setAttribute("title", isEn ? enLabel : esLabel);
+
+      if (contentEl) {
+        contentEl.className = isExpanded
+          ? "p-2 sm:p-3 font-mono text-[12px] sm:text-[13px] space-y-1 overflow-auto min-h-[32dvh] max-h-[40dvh] sm:min-h-[40vh] sm:max-h-[60vh]"
+          : "p-2 sm:p-3 font-mono text-[12px] sm:text-[13px] space-y-1 overflow-auto hidden sm:block sm:min-h-[104px] sm:max-h-[128px]";
+      }
+    });
+
+    closeBtn?.addEventListener("click", () => {
+      const win = window as unknown as {
+        __saveAndApplyPortfolioSettings?: (patch: { terminalVisible: boolean }) => void;
+      };
+      if (win.__saveAndApplyPortfolioSettings) {
+        win.__saveAndApplyPortfolioSettings({ terminalVisible: false });
+        return;
+      }
+      let next = {
+        theme: "dark",
+        fontSize: 14,
+        showLineNumbers: true,
+        terminalVisible: false,
+      };
+      try {
+        const stored = localStorage.getItem("portfolio-settings");
+        if (stored) {
+          next = { ...next, ...JSON.parse(stored), terminalVisible: false };
+        }
+        localStorage.setItem("portfolio-settings", JSON.stringify(next));
+      } catch {}
+      document.documentElement.setAttribute("data-terminal-visible", "false");
+      window.dispatchEvent(new CustomEvent("portfolio-settings", { detail: next }));
+    });
+
+    let alreadyAnimated = false;
+    try {
+      alreadyAnimated = sessionStorage.getItem("terminal-animated") === "true";
+    } catch {}
+
+    if (alreadyAnimated) {
+      lineEls.forEach((el) => el.classList.remove("hidden"));
+      cursorEl?.classList.remove("hidden");
+      return;
+    }
+
+    try {
+      sessionStorage.setItem("terminal-animated", "true");
+    } catch {}
+
+    lineEls.forEach((el) => el.classList.add("hidden"));
+    cursorEl?.classList.add("hidden");
+
+    let idx = 0;
+    const interval = window.setInterval(() => {
+      if (idx < lineEls.length) {
+        const line = lineEls[idx];
+        line.classList.remove("hidden");
+        line.classList.add("animate-fade-in");
+        idx += 1;
+        if (idx >= lineEls.length) {
+          cursorEl?.classList.remove("hidden");
+          window.clearInterval(interval);
+        }
+      } else {
+        cursorEl?.classList.remove("hidden");
+        window.clearInterval(interval);
+      }
+    }, 400);
+  }
+
+  document.addEventListener("astro:page-load", initTerminal);
+</script>
